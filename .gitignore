@@ -1,34 +1,8 @@
-# Python
+node_modules/
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.egg-info/
-dist/
-build/
-*.egg
-
-# Virtual environments
+*.pyc
+.DS_Store
 venv/
 .env
-.venv
-env/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Environment
-.env
-.env.local
-.env.*.local
-
-# Logs
-*.log
-
-# Node (if applicable)
-node_modules/
+.smart-env/
+*.db
