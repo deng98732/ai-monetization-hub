@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 变现观察站</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif;
+  background-color: #f5f0e5;
+  color: #3d2b1f;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,69,19,0.015) 2px, rgba(139,69,19,0.015) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(139,69,19,0.01) 1px, rgba(139,69,19,0.01) 2px);
+}
+a { color: #8b4513; text-decoration: none; }
+a:hover { text-decoration: underline; color: #2d5016; }
+
+/* ===== Page Load Curl ===== */
+.page-curl {
+  animation: pageUnfurl 0.8s ease-out;
+}
+@keyframes pageUnfurl {
+  0% { opacity: 0; clip-path: inset(0 100% 100% 0); }
+  40% { opacity: 1; clip-path: inset(0 0 100% 0); }
+  70% { clip-path: inset(0 0 40% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* ===== Layout ===== */
+.app { display: flex; min-height: 100vh; }
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: #2c1810;
+  color: #d4c5b2;
+  display: flex; flex-direction: column;
+  transition: width 0.35s ease, min-width 0.35s ease;
+  position: relative; z-index: 100;
+  border-right: 3px double #8b4513;
+}
+.sidebar.collapsed { width: 56px; min-width: 56px; }
+
+.sidebar-header {
+  padding: 24px 16px 20px;
+  border-bottom: 1px solid rgba(212,197,178,0.2);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-header .logo {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 20px; font-weight: 700;
+  color: #d4c5b2;
+  letter-spacing: -1px;
+  white-space: nowrap; overflow: hidden;
+  transition: opacity 0.3s;
+}
+.sidebar.collapsed .sidebar-header .logo { opacity: 0; width: 0; }
+
+.toggle-btn {
+  background: none;
+  border: 1px solid rgba(212,197,178,0.3);
+  color: #d4c5b2;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; cursor: pointer;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.toggle-btn:hover { border-color: #8b4513; color: #8b4513; }
+
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px; cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  white-space: nowrap; overflow: hidden;
+  font-size: 15px;
+}
+.nav-item:hover { background: rgba(139,69,19,0.15); border-left-color: #8b4513; }
+.nav-item.active { background: rgba(139,69,19,0.2); border-left-color: #8b4513; color: #f5f0e5; }
+
+.nav-icon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; width: 24px;
+  text-align: center; flex-shrink: 0;
+}
+.nav-label { transition: opacity 0.3s; }
+.sidebar.collapsed .nav-label { opacity: 0; width: 0; }
+.nav-divider { height: 1px; background: rgba(212,197,178,0.15); margin: 8px 16px; }
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(212,197,178,0.2);
+  font-size: 11px;
+  color: rgba(212,197,178,0.5);
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap; overflow: hidden;
+}
+.sidebar-footer span { display: block; }
+.sidebar.collapsed .sidebar-footer { display: none; }
+
+/* ===== Main Content ===== */
+.main {
+  flex: 1; display: flex; flex-direction: column; min-width: 0;
+}
+
+/* ===== Masthead ===== */
+.masthead {
+  text-align: center;
+  padding: 28px 24px 16px;
+  border-bottom: 3px double #3d2b1f;
+  margin: 0 32px;
+  position: relative;
+}
+.masthead h1 {
+  font-size: 32px; font-weight: 900;
+  letter-spacing: 4px; color: #3d2b1f;
+  font-family: 'Noto Serif SC', serif;
+  min-height: 44px;
+}
+.masthead .cursor {
+  display: inline-block;
+  width: 3px; height: 32px;
+  background: #8b4513;
+  vertical-align: middle;
+  animation: cursorBlink 0.8s step-end infinite;
+}
+@keyframes cursorBlink { 50% { opacity: 0; } }
+
+.masthead .subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: #8b4513;
+  letter-spacing: 3px; margin-top: 4px;
+}
+.masthead .divider {
+  height: 1px; background: #3d2b1f;
+  margin: 10px 40px; position: relative;
+}
+.masthead .divider::after {
+  content: '*'; position: absolute;
+  top: -10px; left: 50%;
+  transform: translateX(-50%);
+  background: #f5f0e5;
+  padding: 0 10px;
+  font-size: 14px; color: #8b4513;
+}
+
+/* ===== Vintage Clock ===== */
+.vintage-clock {
+  position: absolute;
+  top: 8px; right: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #8b4513;
+  letter-spacing: 2px;
+  background: #f5f0e5;
+  padding: 2px 8px;
+  border: 1px solid #c4b5a5;
+}
+
+/* ===== Issue Number ===== */
+.issue-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #8b7355;
+  letter-spacing: 2px;
+  position: absolute;
+  top: 8px; left: 0;
+}
+
+/* ===== Dashboard ===== */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 16px 32px 0;
+  margin: 0 32px;
+  margin-bottom: 4px;
+}
+@media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } }
+
+.dash-panel {
+  background: #faf7f0;
+  border: 1px solid #c4b5a5;
+  padding: 14px 18px;
+}
+.dash-panel h3 {
+  font-size: 13px; font-weight: 700;
+  color: #8b4513;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d4c5b2;
+  font-family: 'JetBrains Mono', monospace;
+}
+.dash-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 0;
+  font-size: 13px;
+  border-bottom: 1px dotted #d4c5b2;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.dash-item:hover { color: #8b4513; }
+.dash-item:last-child { border-bottom: none; }
+.dash-item .dash-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-item .dash-metric {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8b7355;
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+/* ===== Stats Bar ===== */
+.stats-bar {
+  display: flex; gap: 16px;
+  padding: 12px 32px 4px;
+  margin: 0 32px;
+  flex-wrap: wrap; justify-content: center;
+}
+.stat-card {
+  background: #faf7f0;
+  border: 1px solid #c4b5a5;
+  padding: 6px 18px; text-align: center;
+  min-width: 90px;
+  cursor: pointer; transition: all 0.15s;
+}
+.stat-card:hover { border-color: #8b4513; }
+.stat-card .stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 700; color: #3d2b1f;
+}
+.stat-card .stat-label {
+  font-size: 10px; color: #8b4513;
+  letter-spacing: 1px; margin-top: 2px;
+}
+
+/* ===== Content Area ===== */
+.content-area {
+  flex: 1; padding: 16px 32px 40px; overflow-y: auto;
+}
+.section-title {
+  font-size: 18px; font-weight: 700;
+  color: #3d2b1f;
+  margin-bottom: 16px; padding-bottom: 6px;
+  border-bottom: 2px solid #8b4513;
+  display: inline-block;
+  letter-spacing: 1px;
+}
+
+/* ===== Cards Grid ===== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+/* ===== Card ===== */
+.card {
+  background: #faf7f0;
+  border: 1px solid #c4b5a5;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  box-shadow: 2px 2px 0 rgba(61,43,31,0.08);
+  opacity: 0;
+  transform: translateY(12px);
+}
+.card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card:hover {
+  border-color: #8b4513;
+  box-shadow: 4px 4px 0 rgba(139,69,19,0.18);
+  transform: translateY(-3px);
+}
+
+.card-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 2px 8px;
+  letter-spacing: 1px; margin-bottom: 10px;
+  border: 1px solid;
+}
+.badge-github { color: #2d5016; border-color: #2d5016; background: rgba(45,80,22,0.05); }
+.badge-bilibili { color: #8b4513; border-color: #8b4513; background: rgba(139,69,19,0.05); }
+.badge-web { color: #3d2b1f; border-color: #3d2b1f; background: rgba(61,43,31,0.05); }
+.badge-methods { color: #2d5016; border-color: #2d5016; background: rgba(45,80,22,0.05); }
+
+.card-title {
+  font-size: 17px; font-weight: 700;
+  color: #3d2b1f;
+  margin-bottom: 8px; line-height: 1.4;
+}
+.card-summary {
+  font-size: 13px; color: #5c4a3a; line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.card-summary .highlight {
+  background: rgba(139,69,19,0.15);
+  padding: 0 2px;
+}
+.card-meta {
+  display: flex; gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: #8b7355;
+  border-top: 1px solid #d4c5b2;
+  padding-top: 10px;
+}
+.card-meta-item { display: flex; align-items: center; gap: 4px; }
+
+/* ===== No Results ===== */
+.no-results {
+  text-align: center; padding: 60px 20px;
+  color: #8b7355; font-size: 15px;
+}
+.no-results .big {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px; display: block;
+  color: #c4b5a5; margin-bottom: 12px;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(44,24,16,0.7);
+  z-index: 200;
+  align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: #faf7f0;
+  border: 3px double #3d2b1f;
+  max-width: 680px; width: 100%;
+  max-height: 85vh; overflow-y: auto;
+  padding: 32px 28px 24px;
+  position: relative;
+  box-shadow: 8px 8px 0 rgba(44,24,16,0.35);
+  animation: slideUp 0.3s ease;
+}
+.modal-close {
+  position: absolute; top: 10px; right: 10px;
+  background: none;
+  border: 1px solid #3d2b1f;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  width: 28px; height: 28px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #3d2b1f;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: #3d2b1f; color: #f5f0e5; }
+.modal-title {
+  font-size: 22px; font-weight: 700;
+  color: #3d2b1f;
+  margin-bottom: 6px; padding-right: 30px;
+}
+.modal-source {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: #8b4513;
+  margin-bottom: 16px; letter-spacing: 1px;
+}
+.modal-body {
+  font-size: 14px; line-height: 1.9; color: #3d2b1f;
+  white-space: pre-wrap;
+}
+.modal-body p { margin-bottom: 10px; }
+.modal-body h2, .modal-body h3 {
+  font-size: 16px; font-weight: 700;
+  color: #8b4513;
+  margin: 16px 0 8px;
+}
+.modal-body ul, .modal-body ol { margin: 8px 0; padding-left: 24px; }
+.modal-body li { margin-bottom: 4px; }
+.modal-body strong { color: #8b4513; }
+.modal-link {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 6px 14px;
+  border: 1px solid #8b4513;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: #8b4513;
+  transition: all 0.2s;
+}
+.modal-link:hover { background: #8b4513; color: #f5f0e5; text-decoration: none; }
+
+/* ===== Loading ===== */
+.loading {
+  text-align: center; padding: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; color: #8b7355;
+}
+
+/* ===== Search Enhancements ===== */
+.search-container { padding: 0 32px; }
+.search-bar {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.search-input {
+  flex: 1;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  border: 2px solid #c4b5a5;
+  background: #faf7f0;
+  color: #3d2b1f;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-input:focus { border-color: #8b4513; }
+.search-input::placeholder { color: #c4b5a5; }
+.search-btn {
+  padding: 10px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  border: 2px solid #3d2b1f;
+  background: #3d2b1f;
+  color: #f5f0e5;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.search-btn:hover { background: #8b4513; border-color: #8b4513; }
+.search-result-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: #8b7355;
+  margin-bottom: 16px;
+}
+
+/* ===== Filter Tabs ===== */
+.filter-tabs {
+  display: flex; gap: 0; margin-bottom: 20px;
+  border-bottom: 2px solid #c4b5a5;
+}
+.filter-tab {
+  padding: 6px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border: none; background: none;
+  color: #8b7355;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+.filter-tab:hover { color: #8b4513; }
+.filter-tab.active { color: #8b4513; border-bottom-color: #8b4513; }
+
+/* ===== Sort Buttons ===== */
+.sort-row {
+  display: flex; gap: 8px; align-items: center;
+  margin-bottom: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.sort-row span { color: #8b7355; margin-right: 4px; }
+.sort-btn {
+  padding: 3px 10px;
+  border: 1px solid #c4b5a5;
+  background: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  color: #8b7355;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+.sort-btn:hover { border-color: #8b4513; color: #8b4513; }
+.sort-btn.active { background: #3d2b1f; color: #f5f0e5; border-color: #3d2b1f; }
+
+/* ===== Animations ===== */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .sidebar:not(.collapsed) { width: 200px; min-width: 200px; }
+  .sidebar.collapsed { width: 48px; min-width: 48px; }
+  .masthead { margin: 0 16px; }
+  .masthead h1 { font-size: 22px; letter-spacing: 2px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .content-area { padding: 12px 16px; }
+  .stats-bar { padding: 8px 16px 0; margin: 0 16px; }
+  .search-container { padding: 0 16px; }
+  .dashboard { padding: 10px 16px 0; margin: 0 16px; grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .sidebar { width: 48px; min-width: 48px; }
+  .sidebar .logo, .sidebar .nav-label, .sidebar-footer { display: none; }
+  .masthead h1 { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">[ ]</button>
+      <span class="logo">AI-MH</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-category="" onclick="selectCategory(this, '')">
+        <span class="nav-icon">H</span>
+        <span class="nav-label">首页</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-item" data-category="github" onclick="selectCategory(this, 'github')">
+        <span class="nav-icon">G</span>
+        <span class="nav-label">GitHub 项目</span>
+      </div>
+      <div class="nav-item" data-category="bilibili" onclick="selectCategory(this, 'bilibili')">
+        <span class="nav-icon">B</span>
+        <span class="nav-label">视频精选</span>
+      </div>
+      <div class="nav-item" data-category="web" onclick="selectCategory(this, 'web')">
+        <span class="nav-icon">W</span>
+        <span class="nav-label">每日热点</span>
+      </div>
+      <div class="nav-item" data-category="methods" onclick="selectCategory(this, 'methods')">
+        <span class="nav-icon">K</span>
+        <span class="nav-label">变现方法</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-item" data-category="search" onclick="showSearchView(this)">
+        <span class="nav-icon">/</span>
+        <span class="nav-label">搜索</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="lastUpdate">Loading...</span>
+      <span>AI Monetization Hub</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main page-curl">
+
+    <!-- Masthead -->
+    <header class="masthead">
+      <span class="issue-number" id="issueNumber"></span>
+      <span class="vintage-clock" id="vintageClock"></span>
+      <h1 id="mastheadTitle"><span class="cursor"></span></h1>
+      <p class="subtitle">AI MONETIZATION OBSERVATORY</p>
+      <div class="divider"></div>
+    </header>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+      <div class="dash-panel">
+        <h3>Trending GitHub</h3>
+        <div id="dashGithub">Loading...</div>
+      </div>
+      <div class="dash-panel">
+        <h3>Hot Bilibili</h3>
+        <div id="dashBilibili">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card" onclick="selectCategory(null, '')">
+        <div class="stat-num" id="statTotal">--</div>
+        <div class="stat-label">ALL</div>
+      </div>
+      <div class="stat-card" onclick="selectCategory(null, 'github')">
+        <div class="stat-num" id="statGithub">--</div>
+        <div class="stat-label">GITHUB</div>
+      </div>
+      <div class="stat-card" onclick="selectCategory(null, 'bilibili')">
+        <div class="stat-num" id="statBilibili">--</div>
+        <div class="stat-label">BILIBILI</div>
+      </div>
+      <div class="stat-card" onclick="selectCategory(null, 'web')">
+        <div class="stat-num" id="statWeb">--</div>
+        <div class="stat-label">WEB</div>
+      </div>
+      <div class="stat-card" onclick="selectCategory(null, 'methods')">
+        <div class="stat-num" id="statMethods">--</div>
+        <div class="stat-label">METHODS</div>
+      </div>
+    </div>
+
+    <!-- Search View (hidden by default) -->
+    <div class="search-container" id="searchView" style="display:none;">
+      <div class="search-bar">
+        <input class="search-input" id="searchInput" type="text" placeholder="Search AI monetization..." onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="search-btn" onclick="doSearch()">SEARCH</button>
+      </div>
+      <div class="sort-row">
+        <span>Sort:</span>
+        <button class="sort-btn active" onclick="setSort('relevance', this)">RELEVANCE</button>
+        <button class="sort-btn" onclick="setSort('date', this)">DATE</button>
+        <button class="sort-btn" onclick="setSort('stars', this)">STARS</button>
+        <button class="sort-btn" onclick="setSort('views', this)">VIEWS</button>
+      </div>
+      <div class="filter-tabs" id="searchFilters">
+        <button class="filter-tab active" onclick="setSearchFilter('', this)">ALL</button>
+        <button class="filter-tab" onclick="setSearchFilter('github', this)">GITHUB</button>
+        <button class="filter-tab" onclick="setSearchFilter('bilibili', this)">BILIBILI</button>
+        <button class="filter-tab" onclick="setSearchFilter('web', this)">WEB</button>
+      </div>
+      <div class="search-result-count" id="searchResultCount" style="display:none;"></div>
+      <div id="searchResults"></div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area" id="contentArea">
+      <div class="loading">Loading</div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">X</button>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <div class="modal-source" id="modalSource"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <a class="modal-link" id="modalLink" href="#" target="_blank" rel="noopener">View Source</a>
+  </div>
+</div>
+
+<script>
+// ===== State =====
+var currentCategory = '';
+var allEntries = [];
+var searchResults = [];
+var searchFilter = '';
+var searchSort = 'relevance';
+var currentQuery = '';
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded', function() {
+  startTypewriter();
+  startClock();
+  loadDashboard();
+  loadStats();
+  loadEntries('');
+});
+
+// ===== Typewriter Effect =====
+function startTypewriter() {
+  var el = document.getElementById('mastheadTitle');
+  var text = 'AI 变现观察站';
+  var i = 0;
+  el.innerHTML = '';
+  function type() {
+    if (i < text.length) {
+      el.innerHTML = text.substring(0, i + 1) + '<span class="cursor"></span>';
+      i++;
+      setTimeout(type, 120 + Math.random() * 60);
+    } else {
+      el.innerHTML = text + '<span class="cursor"></span>';
+    }
+  }
+  setTimeout(type, 300);
+}
+
+// ===== Vintage Clock =====
+function startClock() {
+  function tick() {
+    var now = new Date();
+    var h = ('0' + now.getHours()).slice(-2);
+    var m = ('0' + now.getMinutes()).slice(-2);
+    var s = ('0' + now.getSeconds()).slice(-2);
+    document.getElementById('vintageClock').textContent = h + ':' + m + ':' + s;
+    document.getElementById('issueNumber').textContent =
+      'No.' + now.getFullYear() + ('0' + (now.getMonth() + 1)).slice(-2) + ('0' + now.getDate()).slice(-2);
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ===== Sidebar =====
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function selectCategory(el, category) {
+  if (el) {
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+      item.classList.remove('active');
+    });
+    el.classList.add('active');
+  } else {
+    // Called from stat cards
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+      item.classList.toggle('active', item.getAttribute('data-category') === category || (category === '' && item.getAttribute('data-category') === ''));
+    });
+  }
+  currentCategory = category;
+
+  document.getElementById('searchView').style.display = 'none';
+  document.getElementById('dashboard').style.display = (category === '') ? 'grid' : 'none';
+  loadEntries(category);
+}
+
+function showSearchView(el) {
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    item.classList.remove('active');
+  });
+  el.classList.add('active');
+  currentCategory = 'search';
+  document.getElementById('searchView').style.display = 'block';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('contentArea').innerHTML = '';
+  document.getElementById('searchInput').focus();
+}
+
+// ===== API Calls =====
+function loadStats() {
+  fetch('/api/stats')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      document.getElementById('statTotal').textContent = data.total_entries;
+      document.getElementById('statGithub').textContent = (data.categories.github || 0);
+      document.getElementById('statBilibili').textContent = (data.categories.bilibili || 0);
+      document.getElementById('statWeb').textContent = (data.categories.web || 0);
+      document.getElementById('statMethods').textContent = (data.categories.methods || 0);
+      document.getElementById('lastUpdate').textContent = 'Upd: ' + data.last_update;
+    })
+    .catch(function() {
+      document.getElementById('lastUpdate').textContent = 'API offline';
+    });
+}
+
+function loadDashboard() {
+  fetch('/api/stats')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var ghHtml = '';
+      if (data.top_github && data.top_github.length > 0) {
+        for (var i = 0; i < Math.min(data.top_github.length, 5); i++) {
+          var g = data.top_github[i];
+          ghHtml += '<div class="dash-item" onclick="openModal(\'' + escapeAttr(g.id) + '\')"><span class="dash-title">' + escapeHtml(g.title) + '</span><span class="dash-metric">' + g.stars.toLocaleString() + ' *</span></div>';
+        }
+      }
+      document.getElementById('dashGithub').innerHTML = ghHtml || '--';
+
+      var blHtml = '';
+      if (data.top_bilibili && data.top_bilibili.length > 0) {
+        for (var j = 0; j < Math.min(data.top_bilibili.length, 5); j++) {
+          var b = data.top_bilibili[j];
+          blHtml += '<div class="dash-item" onclick="openModal(\'' + escapeAttr(b.id) + '\')"><span class="dash-title">' + escapeHtml(b.title) + '</span><span class="dash-metric">' + b.views.toLocaleString() + ' v</span></div>';
+        }
+      }
+      document.getElementById('dashBilibili').innerHTML = blHtml || '--';
+    })
+    .catch(function() {});
+}
+
+function loadEntries(category) {
+  var area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading">Loading</div>';
+
+  var url = '/api/entries?limit=60';
+  if (category) url += '&category=' + category;
+
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      allEntries = data.entries;
+      renderCards(data.entries, area);
+    })
+    .catch(function(err) {
+      area.innerHTML = '<div class="no-results"><span class="big">[!]</span>Cannot load content. Is the backend running?</div>';
+      console.error(err);
+    });
+}
+
+function doSearch() {
+  var q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+
+  currentQuery = q;
+  var resultsDiv = document.getElementById('searchResults');
+  resultsDiv.innerHTML = '<div class="loading">Searching</div>';
+
+  var url = '/api/search?q=' + encodeURIComponent(q) + '&limit=40';
+  if (searchFilter) url += '&category=' + searchFilter;
+
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      searchResults = data.results || [];
+      document.getElementById('searchResultCount').style.display = 'block';
+      document.getElementById('searchResultCount').textContent = 'Found ' + searchResults.length + ' results for "' + q + '"';
+
+      if (searchResults.length > 0) {
+        applySearchSort();
+        renderCards(searchResults.slice(0, 40), resultsDiv, true);
+      } else {
+        resultsDiv.innerHTML = '<div class="no-results"><span class="big">[0]</span>Nothing found for "' + escapeHtml(q) + '"</div>';
+      }
+    })
+    .catch(function() {
+      resultsDiv.innerHTML = '<div class="no-results"><span class="big">[!]</span>Search failed. Try again.</div>';
+    });
+
+  // Also load stats
+  loadStats();
+  loadDashboard();
+}
+
+function setSearchFilter(filter, el) {
+  searchFilter = filter;
+  document.querySelectorAll('#searchFilters .filter-tab').forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  if (currentQuery) doSearch();
+}
+
+function setSort(sort, el) {
+  searchSort = sort;
+  document.querySelectorAll('.sort-btn').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  if (searchResults.length > 0) {
+    applySearchSort();
+    var resultsDiv = document.getElementById('searchResults');
+    renderCards(searchResults.slice(0, 40), resultsDiv, true);
+  }
+}
+
+function applySearchSort() {
+  if (searchSort === 'stars') {
+    searchResults.sort(function(a, b) { return (b.stars || 0) - (a.stars || 0); });
+  } else if (searchSort === 'views') {
+    searchResults.sort(function(a, b) { return (b.views || 0) - (a.views || 0); });
+  } else if (searchSort === 'date') {
+    searchResults.sort(function(a, b) {
+      return (b.updated || b.pubdate || '').localeCompare(a.updated || a.pubdate || '');
+    });
+  }
+  // relevance is default (already sorted by API)
+}
+
+// ===== Render =====
+function renderCards(entries, container, isSearchResult) {
+  if (!entries || entries.length === 0) {
+    container.innerHTML = '<div class="no-results"><span class="big">[~]</span>No content yet. Daily updates coming soon.</div>';
+    return;
+  }
+
+  var html = '';
+  if (isSearchResult) {
+    html += '';
+  } else if (currentCategory) {
+    var labels = {github: 'GitHub Projects', bilibili: 'Video Highlights', web: 'Daily Hotspots', methods: 'Monetization Methods'};
+    html += '<div class="section-title">' + (labels[currentCategory] || currentCategory) + '</div>';
+  } else {
+    html += '<div class="section-title">Latest Updates</div>';
+  }
+
+  html += '<div class="cards-grid">';
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i];
+    var badgeClass = 'badge-' + (e.category || 'web');
+    var badgeText = e.category === 'github' ? 'GITHUB' : (e.category === 'bilibili' ? 'BILIBILI' : (e.category === 'methods' ? 'METHODS' : 'WEB'));
+    var summary = e.summary || '';
+    if (!summary && e.body) {
+      summary = e.body.substring(0, 200) + (e.body.length > 200 ? '...' : '');
+    }
+
+    var metaHtml = '';
+    if (e.category === 'github' && e.stars) {
+      metaHtml += '<span class="card-meta-item">Stars: ' + e.stars.toLocaleString() + '</span>';
+    }
+    if (e.category === 'bilibili' && e.views) {
+      metaHtml += '<span class="card-meta-item">Views: ' + e.views.toLocaleString() + '</span>';
+    }
+    if (e.author) {
+      metaHtml += '<span class="card-meta-item">By: ' + escapeHtml(e.author) + '</span>';
+    }
+    var dateStr = e.updated || e.pubdate || '';
+    if (dateStr) {
+      metaHtml += '<span class="card-meta-item">' + dateStr.substring(0, 10) + '</span>';
+    }
+    if (e._score && isSearchResult) {
+      metaHtml += '<span class="card-meta-item">Score: ' + e._score + '</span>';
+    }
+
+    html +=
+      '<div class="card" style="transition-delay:' + (i * 0.04) + 's" onclick="openModal(\'' + escapeAttr(e.id) + '\')">' +
+        '<span class="card-badge ' + badgeClass + '">' + badgeText + '</span>' +
+        '<div class="card-title">' + escapeHtml(e.title) + '</div>' +
+        '<div class="card-summary">' + escapeHtml(summary) + '</div>' +
+        '<div class="card-meta">' + metaHtml + '</div>' +
+      '</div>';
+  }
+  html += '</div>';
+
+  container.innerHTML = html;
+
+  // Stagger card entrance animation
+  var cards = container.querySelectorAll('.card');
+  for (var j = 0; j < cards.length; j++) {
+    (function(card, delay) {
+      setTimeout(function() { card.classList.add('visible'); }, delay * 40);
+    })(cards[j], j);
+  }
+}
+
+// ===== Modal =====
+function openModal(id) {
+  fetch('/api/entries/' + encodeURIComponent(id))
+    .then(function(r) { return r.json(); })
+    .then(function(e) {
+      document.getElementById('modalTitle').textContent = e.title;
+      var sourceText = '';
+      if (e.source === 'github') sourceText = 'GitHub / ' + (e.author || '');
+      else if (e.source === 'bilibili') sourceText = 'Bilibili / ' + (e.author || '');
+      else sourceText = e.source || '';
+      if (e.updated || e.pubdate) sourceText += ' / ' + (e.updated || e.pubdate).substring(0, 10);
+      document.getElementById('modalSource').textContent = sourceText;
+
+      var body = e.body || '';
+      var html = body
+        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+        .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/^(\d+)\. (.+)$/gm, '<li>$1. $2</li>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>');
+      html = '<p>' + html + '</p>';
+      document.getElementById('modalBody').innerHTML = html;
+
+      var linkEl = document.getElementById('modalLink');
+      if (e.source_url) {
+        linkEl.href = e.source_url;
+        linkEl.style.display = 'inline-block';
+      } else {
+        linkEl.style.display = 'none';
+      }
+
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    })
+    .catch(function(err) {
+      console.error('Failed to load entry:', err);
+    });
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ===== Helpers =====
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeAttr(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+</script>
+
+</body>
+</html>

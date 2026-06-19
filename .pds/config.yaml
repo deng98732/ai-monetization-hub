@@ -1,0 +1,10 @@
+name: ai-monetization-hub
+description: "AI变现观察站 - AI时代编程变现信息聚合站"
+tech_stack: [Python, FastAPI, HTML, CSS, JavaScript, Obsidian]
+created: "2026-06-04"
+template: web
+phase_models: {}
+workflows:
+  quick: [plan, implement, review]
+  full: [research, plan, design, implement, review, fix, deploy]
+  update: [research, implement, review, deploy]
